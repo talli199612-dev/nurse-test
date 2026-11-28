@@ -1,1 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d7a8c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Тренажёр медсестры — Категория</title>
+  <style>
+    :root {
+      --bg: #f2f6fa;
+      --card: #ffffff;
+      --text: #182735;
+      --muted: #5d7083;
+      --border: #d7e2ec;
+      --primary: #0d7a8c;
+      --primary-hover: #095f6e;
+      --ok: #1b8748;
+      --ok-bg: #e7f6ed;
+      --err: #c93737;
+      --err-bg: #fdecec;
+      --warn: #b46500;
+      --warn-bg: #fff5e5;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px calc(32px + env(safe-area-inset-bottom));
+    }
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      line-height: 1.25;
+    }
+    .header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .stats-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+    .test-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .switch-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s ease;
+      touch-action: manipulation;
+    }
+    .switch-card.active {
+      border-color: var(--primary);
+      background: #eaf6f8;
+    }
+    .switch-card strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+    .switch-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      flex: 0 0 auto;
+      min-height: 42px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(20, 45, 70, 0.05);
+    }
+    .hidden { display: none !important; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+    }
+    label.field span { font-weight: 600; }
+    select, input[type="number"], input[type="search"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px; /* предотвращает зум на iOS */
+      background: #fff;
+      color: var(--text);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active, .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sec { background: #e8f1f5; color: var(--text); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-ghost { background: #fff; color: var(--muted); border: 1px solid var(--border); }
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      background: #e6f4f7;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-gray { background: #f1f5f8; color: var(--muted); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .timer {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: #eef4f8;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .progress-bar {
+      height: 6px;
+      background: #e7eef4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+    .q-title {
+      margin: 0 0 14px;
+      font-size: 1.06rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 52px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 0.95rem;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+    }
+    .opt:active { transform: scale(0.995); }
+    .opt input {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+    }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+    .opt.wrong { border-color: var(--err); background: var(--err-bg); }
+    .opt.missed { border-color: var(--ok); border-style: dashed; background: #f2fbf5; }
+    .feedback {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      overflow-wrap: anywhere;
+    }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid #b8e6ca; color: #145a32; }
+    .feedback.bad { background: var(--err-bg); border: 1px solid #f4c2c2; color: #8a2323; }
+    .note-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: #6b4000;
+      font-size: 0.85rem;
+    }
+    .quiz-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .result-banner {
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .result-banner.pass { background: var(--ok-bg); color: #145a32; }
+    .result-banner.fail { background: var(--err-bg); color: #8a2323; }
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fbfdff;
+      overflow-wrap: anywhere;
+    }
+    .review-item.ok { border-left: 4px solid var(--ok); }
+    .review-item.err { border-left: 4px solid var(--err); }
+    .flashcard {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      min-height: 170px;
+      background: #fafdff;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-wrap: anywhere;
+    }
+    .flashcard-a {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+    .search-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+    .hint { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
 
+    @media (min-width: 720px) {
+      .wrap { padding: 22px 18px 48px; }
+      .header { flex-direction: row; justify-content: space-between; align-items: center; }
+      .card { padding: 22px; }
+      .q-title { font-size: 1.15rem; }
+    }
+
+    @media (max-width: 640px) {
+      .test-switcher { grid-template-columns: 1fr; }
+      .search-grid { grid-template-columns: 1fr; }
+      .btn-row .btn, .btn-row label.btn { width: 100%; }
+      .quiz-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+        margin: 0 -4px;
+        backdrop-filter: blur(8px);
+      }
+      .quiz-foot .btn { flex: 1; }
+      .quiz-foot #quitBtn { flex: 0 0 auto; padding: 11px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Тренажёр на категорию медсестры</h1>
+        <p>База вопросов по двум тестам (РБ)</p>
+      </div>
+      <div class="stats-pill">
+        <span>Тест 1: <strong id="countT1">0</strong></span>
+        <span>Тест 2: <strong id="countT2">0</strong></span>
+        <span>Верно: <strong id="statCorrect">0</strong></span>
+      </div>
+    </header>
+
+    <div class="test-switcher">
+      <button class="switch-card active" data-bank="1">
+        <strong>Тест 1 (PDF 1)</strong>
+        <span>Биоэтика, право, СЛР, охрана труда, ИСМП</span>
+      </button>
+      <button class="switch-card" data-bank="2">
+        <strong>Тест 2 (PDF 2)</strong>
+        <span>Терапия, ЭКГ, инфекции, хирургия</span>
+      </button>
+      <button class="switch-card" data-bank="both">
+        <strong>Оба теста</strong>
+        <span>Общая тренировка по всем разделам</span>
+      </button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-view="quiz-setup">Тестирование</button>
+      <button class="nav-btn" data-view="flashcards">Блиц-карточки</button>
+      <button class="nav-btn" data-view="mistakes">Ошибки (<span id="mistakesCount">0</span>)</button>
+      <button class="nav-btn" data-view="library">Поиск</button>
+    </div>
+
+    <!-- 1. НАСТРОЙКИ -->
+    <section id="setupView" class="card">
+      <div class="form-grid">
+        <label class="field">
+          <span>Режим</span>
+          <select id="modeSelect">
+            <option value="training">Тренировка (проверка сразу)</option>
+            <option value="exam">Экзамен (таймер и разбор в конце)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Раздел</span>
+          <select id="topicSelect">
+            <option value="all">Все разделы</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Количество вопросов</span>
+          <select id="limitSelect">
+            <option value="10">10 вопросов</option>
+            <option value="20" selected>20 вопросов</option>
+            <option value="40">40 вопросов</option>
+            <option value="all">Все доступные</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Проходной балл (%)</span>
+          <input type="number" id="passScore" min="50" max="100" value="80" />
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" id="shuffleCheck" checked />
+          <span>Перемешивать вопросы и варианты</span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button id="startBtn" class="btn btn-primary">Начать тестирование</button>
+        <label class="btn btn-sec">
+          Дозагрузить JSON в выбранный тест
+          <input type="file" id="jsonImport" accept=".json" hidden />
+        </label>
+        <button id="resetBtn" class="btn btn-ghost">Сбросить прогресс</button>
+      </div>
+      <p class="hint" id="statusHint">Вопросы из Файла 2 с одним эталонным ответом (без вариантов) находятся во вкладках «Блиц-карточки» и «Поиск».</p>
+    </section>
+
+    <!-- 2. ТЕСТ -->
+    <section id="quizView" class="card hidden">
+      <div class="quiz-top">
+        <div class="badges">
+          <span class="badge" id="qProgress">Вопрос 1 из 20</span>
+          <span class="badge badge-gray" id="qMeta">Тест 1</span>
+          <span class="badge badge-warn hidden" id="qMultiBadge">Несколько правильных ответов</span>
+        </div>
+        <div class="timer hidden" id="timerBox">20:00</div>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+      <h2 class="q-title" id="qText"></h2>
+      <div class="options" id="optionsBox"></div>
+      <div id="feedbackBox" class="feedback hidden"></div>
+
+      <div class="quiz-foot">
+        <button id="quitBtn" class="btn btn-ghost">Выйти</button>
+        <button id="answerBtn" class="btn btn-primary">Ответить</button>
+        <button id="nextBtn" class="btn btn-primary hidden">Дальше →</button>
+      </div>
+    </section>
+
+    <!-- 3. РЕЗУЛЬТАТЫ -->
+    <section id="resultView" class="card hidden">
+      <div id="resultBanner" class="result-banner"></div>
+      <div class="btn-row">
+        <button id="retryBtn" class="btn btn-primary">Пройти заново</button>
+        <button id="backBtn" class="btn btn-sec">К настройкам</button>
+      </div>
+      <div id="reviewBox" class="review-list"></div>
+    </section>
+
+    <!-- 4. БЛИЦ-КАРТОЧКИ -->
+    <section id="flashcardsView" class="card hidden">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:1.15rem;">Блиц-карточки</h2>
+        <select id="fcFilter">
+          <option value="blitz">Только вопросы с 1 ответом (без вариантов)</option>
+          <option value="all">Все вопросы выбранного теста</option>
+        </select>
+      </div>
+      <div class="flashcard">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;" id="fcMeta"></div>
+        <div style="font-size:1.05rem;font-weight:600;" id="fcQuestion"></div>
+        <div class="flashcard-a hidden" id="fcAnswer"></div>
+        <div class="note-box hidden" id="fcNote"></div>
+      </div>
+      <div class="btn-row">
+        <button id="fcShowBtn" class="btn btn-primary">Показать ответ</button>
+        <button id="fcKnownBtn" class="btn btn-ok hidden">Знаю ✓</button>
+        <button id="fcRepeatBtn" class="btn btn-warn hidden">В ошибки ↻</button>
+        <button id="fcNextBtn" class="btn btn-sec">Следующая →</button>
+      </div>
+    </section>
+
+    <!-- 5. ОШИБКИ -->
+    <section id="mistakesView" class="card hidden">
+      <h2 style="margin:0 0 12px;font-size:1.15rem;">Работа над ошибками</h2>
+      <div class="btn-row">
+        <button id="practiceMistakesBtn" class="btn btn-primary">Отработать ошибки в тесте</button>
+        <button id="clearMistakesBtn" class="btn btn-ghost">Очистить</button>
+      </div>
+      <div id="mistakesList" class="review-list"></div>
+    </section>
+
+    <!-- 6. ПОИСК -->
+    <section id="libraryView" class="card hidden">
+      <h2 style="margin:0 0 12px;font-size:1.15rem;">База знаний и поиск</h2>
+      <div class="search-grid">
+        <input type="search" id="librarySearch" placeholder="Поиск по вопросу или ответу..." />
+        <select id="libraryTopic">
+          <option value="all">Все разделы</option>
+        </select>
+      </div>
+      <p class="hint" id="libraryCount"></p>
+      <div id="libraryList" class="review-list"></div>
+    </section>
+  </div>
+
+  <script src="./test1.js"></script>
+  <script src="./test2.js"></script>
+  <script>
+    (() => {
+      const STAT_KEY = "nurse_mob_stat_v1";
+      const MISTAKES_KEY = "nurse_mob_mistakes_v1";
+      const CUSTOM_1_KEY = "nurse_mob_custom_t1_v1";
+      const CUSTOM_2_KEY = "nurse_mob_custom_t2_v1";
+
+      function loadCustom(key, bankNum) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(arr) ? arr.map((q) => ({ ...q, bank: bankNum, uid: `${bankNum}_${q.num}` })) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function mergeUnique(base, extra) {
+        const map = new Map(base.map((q) => [q.uid, q]));
+        extra.forEach((q) => {
+          if (q && q.q && Array.isArray(q.options) && Array.isArray(q.correct)) {
+            map.set(q.uid, q);
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      let banks = {
+        "1": mergeUnique((window.TEST_1 || []).map((q) => ({ ...q, bank: 1, uid: `1_${q.num}` })), loadCustom(CUSTOM_1_KEY, 1)),
+        "2": mergeUnique((window.TEST_2 || []).map((q) => ({ ...q, bank: 2, uid: `2_${q.num}` })), loadCustom(CUSTOM_2_KEY, 2))
+      };
+
+      let selectedBank = "1";
+      let activeView = "quiz-setup";
+      let quiz = [];
+      let idx = 0;
+      let mode = "training";
+      let passScore = 80;
+      let results = [];
+      let answered = false;
+      let timerId = null;
+      let secLeft = 0;
+      let fcList = [];
+      let fcIndex = 0;
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function arraysEqual(a, b) {
+        if (a.length !== b.length) return false;
+        const sa = [...a].sort((x, y) => x - y);
+        const sb = [...b].sort((x, y) => x - y);
+        return sa.every((v, i) => v === sb[i]);
+      }
+
+      function getAllQuestions() {
+        return [...banks["1"], ...banks["2"]];
+      }
+
+      function getCurrentPool() {
+        if (selectedBank === "1") return banks["1"];
+        if (selectedBank === "2") return banks["2"];
+        return getAllQuestions();
+      }
+
+      function getMistakes() {
+        try { return JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]"); }
+        catch { return []; }
+      }
+
+      function setMistakes(ids) {
+        localStorage.setItem(MISTAKES_KEY, JSON.stringify([...new Set(ids)]));
+        updateCounters();
+      }
+
+      function addMistake(uid) {
+        const ids = getMistakes();
+        if (!ids.includes(uid)) { ids.push(uid); setMistakes(ids); }
+      }
+
+      function removeMistake(uid) {
+        setMistakes(getMistakes().filter((x) => x !== uid));
+      }
+
+      function updateCounters() {
+        $("countT1").textContent = banks["1"].length;
+        $("countT2").textContent = banks["2"].length;
+        $("statCorrect").textContent = Number(localStorage.getItem(STAT_KEY) || "0");
+        $("mistakesCount").textContent = getMistakes().length;
+      }
+
+      function refreshTopics() {
+        const pool = getCurrentPool();
+        const topics = [...new Set(pool.map((q) => q.topic))].sort();
+        ["topicSelect", "libraryTopic"].forEach((id) => {
+          const sel = $(id);
+          sel.innerHTML = '<option value="all">Все разделы</option>';
+          topics.forEach((t) => {
+            const opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t;
+            sel.appendChild(opt);
+          });
+        });
+      }
+
+      function showView(viewName) {
+        activeView = viewName;
+        clearInterval(timerId);
+        ["setupView", "quizView", "resultView", "flashcardsView", "mistakesView", "libraryView"].forEach((id) => {
+          $(id).classList.add("hidden");
+        });
+        if (viewName === "quiz-setup") $("setupView").classList.remove("hidden");
+        if (viewName === "quiz-run") $("quizView").classList.remove("hidden");
+        if (viewName === "quiz-result") $("resultView").classList.remove("hidden");
+        if (viewName === "flashcards") { $("flashcardsView").classList.remove("hidden"); initFlashcards(); }
+        if (viewName === "mistakes") { $("mistakesView").classList.remove("hidden"); renderMistakes(); }
+        if (viewName === "library") { $("libraryView").classList.remove("hidden"); renderLibrary(); }
+      }
+
+      document.querySelectorAll(".switch-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".switch-card").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedBank = btn.dataset.bank;
+          refreshTopics();
+          if (activeView === "flashcards") initFlashcards();
+          if (activeView === "library") renderLibrary();
+        });
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          showView(btn.dataset.view);
+        });
+      });
+
+      function prepareQuestion(raw, doShuffle) {
+        if (!doShuffle) return { ...raw };
+        const indexed = raw.options.map((text, i) => ({
+          text,
+          isCorrect: raw.correct.includes(i)
+        }));
+        const mixed = shuffle(indexed);
+        return {
+          ...raw,
+          options: mixed.map((x) => x.text),
+          correct: mixed.map((x, i) => (x.isCorrect ? i : -1)).filter((i) => i !== -1)
+        };
+      }
+
+      function startQuiz(customList = null) {
+        mode = customList ? "training" : $("modeSelect").value;
+        const topic = $("topicSelect").value;
+        const limit = $("limitSelect").value;
+        const doShuffle = $("shuffleCheck").checked;
+        passScore = Math.min(100, Math.max(50, Number($("passScore").value) || 80));
+
+        let pool = customList
+          ? [...customList]
+          : getCurrentPool().filter((q) => q.options.length > 1 && (topic === "all" || q.topic === topic));
+
+        if (!pool.length) {
+          alert("В этом разделе только вопросы с 1 ответом. Откройте вкладку «Блиц-карточки».");
+          return;
+        }
+        if (doShuffle) pool = shuffle(pool);
+        if (!customList && limit !== "all") pool = pool.slice(0, Number(limit));
+
+        quiz = pool.map((q) => prepareQuestion(q, doShuffle));
+        idx = 0;
+        results = [];
+        answered = false;
+
+        showView("quiz-run");
+        if (mode === "exam") {
+          secLeft = quiz.length * 60;
+          $("timerBox").classList.remove("hidden");
+          updateTimer();
+          timerId = setInterval(() => {
+            secLeft -= 1;
+            updateTimer();
+            if (secLeft <= 0) finishQuiz();
+          }, 1000);
+        } else {
+          $("timerBox").classList.add("hidden");
+        }
+        renderQuestion();
+      }
+
+      function updateTimer() {
+        const m = Math.floor(Math.max(0, secLeft) / 60);
+        const s = Math.max(0, secLeft) % 60;
+        $("timerBox").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function renderQuestion() {
+        const q = quiz[idx];
+        answered = false;
+
+        $("qProgress").textContent = `${idx + 1} / ${quiz.length}`;
+        $("qMeta").textContent = `Тест ${q.bank} · №${q.num} · ${q.topic}`;
+        $("progressBar").style.width = `${(idx / quiz.length) * 100}%`;
+
+        const isMulti = q.correct.length > 1 || q.type === "multiple";
+        $("qMultiBadge").classList.toggle("hidden", !isMulti);
+
+        $("qText").textContent = q.q;
+        $("feedbackBox").className = "feedback hidden";
+        $("feedbackBox").innerHTML = "";
+
+        const box = $("optionsBox");
+        box.innerHTML = "";
+        const inputType = isMulti ? "checkbox" : "radio";
+
+        q.options.forEach((optText, i) => {
+          const label = document.createElement("label");
+          label.className = "opt";
+          label.dataset.idx = i;
+
+          const inp = document.createElement("input");
+          inp.type = inputType;
+          inp.name = "qOpt";
+          inp.value = i;
+
+          const span = document.createElement("span");
+          span.textContent = optText;
+
+          label.appendChild(inp);
+          label.appendChild(span);
+          box.appendChild(label);
+        });
+
+        $("answerBtn").classList.remove("hidden");
+        $("nextBtn").classList.add("hidden");
+        $("nextBtn").textContent = idx === quiz.length - 1 ? "Итог →" : "Дальше →";
+        $("quizView").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function submitAnswer() {
+        if (answered) return;
+        const selected = Array.from(document.querySelectorAll("#optionsBox input:checked")).map((el) => Number(el.value));
+        if (!selected.length) {
+          alert("Выберите хотя бы один вариант.");
+          return;
+        }
+
+        const q = quiz[idx];
+        const isCorrect = arraysEqual(selected, q.correct);
+        answered = true;
+        results.push({ q, selected, isCorrect });
+
+        if (isCorrect) {
+          removeMistake(q.uid);
+          localStorage.setItem(STAT_KEY, String(Number(localStorage.getItem(STAT_KEY) || "0") + 1));
+          updateCounters();
+        } else {
+          addMistake(q.uid);
+        }
+
+        if (mode === "exam") {
+          nextQuestion();
+          return;
+        }
+
+        document.querySelectorAll("#optionsBox .opt").forEach((el) => {
+          const i = Number(el.dataset.idx);
+          el.querySelector("input").disabled = true;
+          const isSel = selected.includes(i);
+          const isTrue = q.correct.includes(i);
+          if (isSel && isTrue) el.classList.add("correct");
+          else if (isSel && !isTrue) el.classList.add("wrong");
+          else if (!isSel && isTrue) el.classList.add("missed");
+        });
+
+        const fb = $("feedbackBox");
+        const realTexts = q.correct.map((i) => q.options[i]).join("; ");
+        fb.className = `feedback ${isCorrect ? "ok" : "bad"}`;
+        fb.innerHTML =
+          (isCorrect ? "<strong>Верно!</strong>" : `<strong>Неверно.</strong> Правильно: <strong>${esc(realTexts)}</strong>`) +
+          (q.note ? `<div class="note-box">${esc(q.note)}</div>` : "");
+
+        $("answerBtn").classList.add("hidden");
+        $("nextBtn").classList.remove("hidden");
+        fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function nextQuestion() {
+        if (idx + 1 < quiz.length) {
+          idx += 1;
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }
+
+      function finishQuiz() {
+        clearInterval(timerId);
+        showView("quiz-result");
+
+        const total = quiz.length;
+        const okCount = results.filter((r) => r.isCorrect).length;
+        const pct = total ? Math.round((okCount / total) * 100) : 0;
+        const passed = pct >= passScore;
+
+        const banner = $("resultBanner");
+        banner.className = `result-banner ${passed ? "pass" : "fail"}`;
+        banner.innerHTML = `
+          <h2 style="margin:0 0 6px;">${passed ? "Зачёт сдан!" : "Нужно ещё попрактиковаться"}</h2>
+          <div>Верно: <strong>${okCount} из ${total} (${pct}%)</strong> · Порог: ${passScore}%</div>
+        `;
+
+        const rev = $("reviewBox");
+        rev.innerHTML = "";
+        results.forEach((r, i) => {
+          const item = document.createElement("div");
+          item.className = `review-item ${r.isCorrect ? "ok" : "err"}`;
+          const userTxt = r.selected.map((k) => r.q.options[k]).join("; ");
+          const realTxt = r.q.correct.map((k) => r.q.options[k]).join("; ");
+          item.innerHTML = `
+            <div style="font-size:0.8rem;color:#5d7083;">#${i + 1} · Тест ${r.q.bank}, №${r.q.num} · ${esc(r.q.topic)}</div>
+            <div style="font-weight:600;margin:4px 0;">${esc(r.q.q)}</div>
+            <div>Ваш ответ: <strong>${esc(userTxt)}</strong></div>
+            <div style="color:#1b8748;">Правильно: <strong>${esc(realTxt)}</strong></div>
+            ${r.q.note ? `<div class="note-box">${esc(r.q.note)}</div>` : ""}
+          `;
+          rev.appendChild(item);
+        });
+      }
+
+      function initFlashcards() {
+        const filter = $("fcFilter").value;
+        const pool = getCurrentPool().filter((q) => (filter === "blitz" ? q.options.length === 1 : true));
+        fcList = shuffle(pool.length ? pool : getCurrentPool());
+        fcIndex = 0;
+        renderFlashcard();
+      }
+
+      function renderFlashcard() {
+        if (!fcList.length) return;
+        const q = fcList[fcIndex % fcList.length];
+        $("fcMeta").textContent = `${(fcIndex % fcList.length) + 1} / ${fcList.length} · Тест ${q.bank}, №${q.num} · ${q.topic}`;
+        $("fcQuestion").textContent = q.q;
+        $("fcAnswer").textContent = q.correct.map((i) => q.options[i]).join("; ");
+        $("fcAnswer").classList.add("hidden");
+        $("fcNote").textContent = q.note || "";
+        $("fcNote").classList.add("hidden");
+        $("fcShowBtn").classList.remove("hidden");
+        $("fcKnownBtn").classList.add("hidden");
+        $("fcRepeatBtn").classList.add("hidden");
+      }
+
+      function renderMistakes() {
+        const ids = getMistakes();
+        const list = getAllQuestions().filter((q) => ids.includes(q.uid));
+        const box = $("mistakesList");
+        box.innerHTML = "";
+        if (!list.length) {
+          box.innerHTML = '<p class="hint">Ошибок пока нет.</p>';
+          $("practiceMistakesBtn").disabled = true;
+          return;
+        }
+        $("practiceMistakesBtn").disabled = false;
+        list.forEach((q) => {
+          const div = document.createElement("div");
+          div.className = "review-item err";
+          div.innerHTML = `
+            <div style="font-size:0.8rem;color:#5d7083;">Тест ${q.bank}, №${q.num} · ${esc(q.topic)}</div>
+            <div style="font-weight:600;margin:4px 0;">${esc(q.q)}</div>
+            <div style="color:#1b8748;">Правильно: <strong>${esc(q.correct.map((i) => q.options[i]).join("; "))}</strong></div>
+            ${q.note ? `<div class="note-box">${esc(q.note)}</div>` : ""}
+          `;
+          box.appendChild(div);
+        });
+      }
+
+      function renderLibrary() {
+        const query = $("librarySearch").value.trim().toLowerCase();
+        const topic = $("libraryTopic").value;
+        const list = getCurrentPool().filter((q) => {
+          if (topic !== "all" && q.topic !== topic) return false;
+          if (!query) return true;
+          return q.q.toLowerCase().includes(query) || q.options.some((o) => o.toLowerCase().includes(query));
+        });
+        $("libraryCount").textContent = `Найдено: ${list.length} из ${getCurrentPool().length}`;
+        const box = $("libraryList");
+        box.innerHTML = "";
+        list.forEach((q) => {
+          const div = document.createElement("div");
+          div.className = "review-item ok";
+          div.innerHTML = `
+            <div style="font-size:0.8rem;color:#5d7083;">Тест ${q.bank}, №${q.num} · ${esc(q.topic)}</div>
+            <div style="font-weight:600;margin:4px 0;">${esc(q.q)}</div>
+            <div style="color:#1b8748;">Ответ: <strong>${esc(q.correct.map((i) => q.options[i]).join("; "))}</strong></div>
+            ${q.note ? `<div class="note-box">${esc(q.note)}</div>` : ""}
+          `;
+          box.appendChild(div);
+        });
+      }
+
+      $("startBtn").addEventListener("click", () => startQuiz());
+      $("answerBtn").addEventListener("click", submitAnswer);
+      $("nextBtn").addEventListener("click", nextQuestion);
+      $("quitBtn").addEventListener("click", finishQuiz);
+      $("retryBtn").addEventListener("click", () => startQuiz());
+      $("backBtn").addEventListener("click", () => showView("quiz-setup"));
+      $("resetBtn").addEventListener("click", () => {
+        if (confirm("Сбросить статистику и список ошибок?")) {
+          localStorage.removeItem(STAT_KEY);
+          localStorage.removeItem(MISTAKES_KEY);
+          updateCounters();
+        }
+      });
+
+      $("fcFilter").addEventListener("change", initFlashcards);
+      $("fcShowBtn").addEventListener("click", () => {
+        $("fcAnswer").classList.remove("hidden");
+        if ($("fcNote").textContent) $("fcNote").classList.remove("hidden");
+        $("fcShowBtn").classList.add("hidden");
+        $("fcKnownBtn").classList.remove("hidden");
+        $("fcRepeatBtn").classList.remove("hidden");
+      });
+      $("fcKnownBtn").addEventListener("click", () => {
+        const q = fcList[fcIndex % fcList.length];
+        removeMistake(q.uid);
+        localStorage.setItem(STAT_KEY, String(Number(localStorage.getItem(STAT_KEY) || "0") + 1));
+        updateCounters();
+        fcIndex += 1;
+        renderFlashcard();
+      });
+      $("fcRepeatBtn").addEventListener("click", () => {
+        const q = fcList[fcIndex % fcList.length];
+        addMistake(q.uid);
+        fcIndex += 1;
+        renderFlashcard();
+      });
+      $("fcNextBtn").addEventListener("click", () => {
+        fcIndex += 1;
+        renderFlashcard();
+      });
+
+      $("practiceMistakesBtn").addEventListener("click", () => {
+        const ids = getMistakes();
+        const list = getAllQuestions().filter((q) => ids.includes(q.uid) && q.options.length > 1);
+        if (!list.length) {
+          alert("В ошибках остались только карточки с 1 ответом — откройте вкладку «Блиц-карточки».");
+          return;
+        }
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelector('[data-view="quiz-setup"]').classList.add("active");
+        startQuiz(list);
+      });
+      $("clearMistakesBtn").addEventListener("click", () => {
+        setMistakes([]);
+        renderMistakes();
+      });
+
+      $("librarySearch").addEventListener("input", renderLibrary);
+      $("libraryTopic").addEventListener("change", renderLibrary);
+
+      $("jsonImport").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const arr = JSON.parse(reader.result);
+            if (!Array.isArray(arr)) throw new Error("Нужен JSON-массив");
+            const target = selectedBank === "2" ? "2" : "1";
+            const mapped = arr.map((q) => ({ ...q, bank: Number(target), uid: `${target}_${q.num}` }));
+            banks[target] = mergeUnique(banks[target], mapped);
+            const storageKey = target === "2" ? CUSTOM_2_KEY : CUSTOM_1_KEY;
+            localStorage.setItem(storageKey, JSON.stringify(banks[target]));
+            updateCounters();
+            refreshTopics();
+            $("statusHint").textContent = `В Тест ${target} загружено и сохранено в памяти устройства: ${banks[target].length} вопросов.`;
+          } catch (err) {
+            alert("Ошибка JSON: " + err.message);
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      updateCounters();
+      refreshTopics();
+    })();
+  </script>
+</body>
+</html>
